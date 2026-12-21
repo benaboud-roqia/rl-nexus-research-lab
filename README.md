@@ -1,70 +1,95 @@
+<div align="center">
+
 # RL Nexus Research Lab
 
-Interactive reinforcement-learning laboratory.
+**When does a learned policy beat a simple rule, and what does it cost?**
+
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch CPU](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-172033?style=flat-square&logo=react)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+[Results](#reference-results) · [Quick start](#quick-start) · [Reproduce the study](#reproduce-the-study) · [Research report in French](docs/reinforcement-learning-research-report.pdf)
 
 **Roqia Benaboud**  
-Master's in Artificial Intelligence and Data Science  
-Larbi Ben M'hidi University, Oum El Bouaghi  
-December 2026
+Master’s in Artificial Intelligence and Data Science  
+Larbi Ben M’hidi University, Oum El Bouaghi, Algeria · December 2026
 
-RL Nexus Research Lab turns five reproducible CPU experiments into an interactive laboratory. The algorithms, evaluation protocols, and versioned results remain those of [`experiments/`](experiments/). The interface displays only recorded measurements or executions of the original Python code.
+</div>
 
-The accompanying report is available at [`docs/reinforcement-learning-research-report.pdf`](docs/reinforcement-learning-research-report.pdf). The report itself is written in French.
+---
 
-## Research question
+RL Nexus is an interactive lab for five reinforcement learning experiments you can run on a CPU. Step through a Python environment, train an agent, and compare its decisions with a baseline on the same scenarios. The interface shows saved measurements or live runs of the [original experiment code](experiments/).
 
-When does a learned agent make better decisions than a simple rule? Each experiment compares several methods on the same scenarios and also reports what the agent gives up in order to improve reward.
+**Start with NeuroGlove.** A fixed schedule takes 64 samples. A DQN agent takes about 54, but its reconstruction error rises by 7.5%. Would you accept that loss in accuracy to skip ten measurements? The lab lets you examine both sides of that decision.
 
-## Experiments
+## Five experiments
 
-| Code | Task | Methods | Environment |
-|---|---|---|---|
-| 01 | Verifiable rewards | GRPO, PPO, SFT, Tiny Transformer, DistilGPT-2 | Compare two digits, one output |
-| 02 | IoMT alert thresholds | DQN, PPO | Synthetic hospital-device scores |
-| 03 | NeuroGlove sampling | DQN, Double DQN | Synthetic scalar signal |
-| 04 | Cooperative dispatch | Independent Q-learning | Two queues, two agents, shared reward |
-| 05 | Radio power | SAC, PPO | Queue, channel quality, continuous power |
+| Lab | Decision | Methods | What to watch |
+|:---|:---|:---|:---|
+| **01 · Verifiable rewards** | Compare two digits and produce one answer. | GRPO, PPO and supervised fine-tuning (SFT) | Does reward-based training improve test accuracy? |
+| **02 · IoMT alerts** | Choose an alert threshold for simulated hospital devices. | DQN, PPO | How many false alarms occur per episode? |
+| **03 · NeuroGlove** | Decide when to sample a synthetic signal. | DQN, Double DQN | How much error comes with fewer samples? |
+| **04 · Cooperative dispatch** | Coordinate two agents serving two queues with a shared reward. | Independent Q-learning | How many tasks are lost? |
+| **05 · Radio power** | Adjust continuous transmit power as the queue and channel change. | SAC, PPO | Can the agent reduce energy use while transmitting a similar load? |
 
 ## Reference results
 
-Mean ± sample standard deviation over seeds 7, 42, and 91. A higher return is better within a task. Scales are not comparable across tasks.
+The largest relative change was in dispatch. The agents lost **95.7% fewer tasks** than the baseline. The language experiment tells a different story. On the Tiny Transformer, continued SFT matched the mean accuracy of both RL methods.
 
-| Experiment | Observation |
-|---|---|
-| Language, Tiny Transformer | GRPO, PPO, and continued SFT reach 0.889 ± 0.111, 0.889 ± 0.111, and 0.889 ± 0.000 test accuracy. |
-| Language, DistilGPT-2 | GRPO and PPO move from 0.500 to 0.222 test accuracy under the frozen-backbone protocol. |
-| IoMT | DQN reduces false alarms from 5.750 to 0.938 ± 0.108 per episode. |
-| NeuroGlove | DQN takes 53.646 ± 10.424 samples instead of 64. Error moves from 3.062 to 3.291 ± 0.283. |
-| Dispatch | Independent Q-learning reduces lost tasks from 6.740 to 0.290 ± 0.171. |
-| Energy | SAC uses 13.403 ± 1.304 abstract units, against 16.000 for fixed power, with comparable transmitted load. |
+### Control and coordination
 
-Full tables are in [`experiments/results/`](experiments/results/).
+| Metric ↓ | Baseline | Learned policy | Relative change |
+|:---|---:|---:|---:|
+| IoMT false alarms per episode | 5.750 | DQN · 0.938 ± 0.108 | **−83.7%** |
+| NeuroGlove samples | 64 | DQN · 53.646 ± 10.424 | **−16.2%** |
+| NeuroGlove error | 3.062 | DQN · 3.291 ± 0.283 | **+7.5%** |
+| Dispatch tasks lost | 6.740 | Independent Q-learning · 0.290 ± 0.171 | **−95.7%** |
+| Radio energy in abstract units | 16.000 | SAC · 13.403 ± 1.304 | **−16.2%** |
 
-## Repository layout
+SAC transmitted a comparable load at lower energy cost. For IoMT, the false-alarm count alone cannot tell us how many genuine events the agent missed.
 
-```text
-experiments/     tasks, trainers, tests, and versioned results
-backend/         FastAPI, training, evaluation, WebSocket
-frontend/        React laboratory interface
-docs/            architecture, API, and report
-scripts/         reproduction of the reference tables
-runs/            local checkpoints, not versioned
+### Language and verifiable rewards
+
+| Model | Protocol | Test accuracy ↑ |
+|:---|:---|---:|
+| Tiny Transformer | Continued SFT | 0.889 ± 0.000 |
+| Tiny Transformer | GRPO | 0.889 ± 0.111 |
+| Tiny Transformer | PPO | 0.889 ± 0.111 |
+| DistilGPT-2 | Frozen backbone, before RL | 0.500 |
+| DistilGPT-2 | Frozen backbone, after GRPO | 0.222 |
+| DistilGPT-2 | Frozen backbone, after PPO | 0.222 |
+
+With the DistilGPT-2 backbone frozen, both RL methods reduced accuracy by **27.8 percentage points**. This finding applies to the digit task and training protocol used here.
+
+> **Reading the tables**  
+> Values with ± show the mean and sample standard deviation across seeds **7, 42 and 91**. Relative changes use the displayed means and the baseline as the denominator. Higher return is better within each task. Reward scales differ across tasks.
+
+[Full result tables](experiments/results/README.md) · [Versioned data](experiments/results/) · [Experiment notes](experiments/README.md)
+
+## Quick start
+
+Run commands from the repository root unless indicated otherwise.
+
+### Docker Compose
+
+With Docker Compose installed, build and start the application in one command.
+
+```bash
+docker compose up --build
 ```
 
-The laboratories step the original Python environments. Training, checkpoints, and live metrics go through the backend.
+Use the URLs printed by Compose. For a local development setup, follow the instructions below.
 
-## Requirements
+### Local development
 
-- Python 3.12
-- Node.js 20 or newer
-- npm
-- A CPU sufficient for the reference experiments
+You need **Python 3.12**, **Node.js 20+** and **npm**. The reference runs used CPU PyTorch, Gymnasium 1.4.0 and Stable-Baselines3 2.9.2. A GPU is optional.
 
-The initial runs used CPU PyTorch, Gymnasium 1.4.0, and Stable-Baselines3 2.9.2.
+<details open>
+<summary><strong>Windows · PowerShell</strong></summary>
 
-## Installation
-
-Windows, from the repository root:
+Install the dependencies once.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -76,100 +101,151 @@ npm install
 cd ..
 ```
 
-Linux or macOS:
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install torch
-pip install -r backend/requirements.txt
-pip install -r experiments/requirements.txt
-cd frontend && npm install && cd ..
-```
-
-Copy [`.env.example`](.env.example) to `.env` only if the NEXA assistant should use Ollama or a cloud API. Keys stay on the backend.
-
-## Run
-
-Terminal 1, backend:
+Start both services with the [PowerShell launcher](scripts/start.ps1).
 
 ```powershell
+.\scripts\start.ps1
+```
+
+To see separate logs, start the backend in one terminal and the frontend in a second terminal.
+
+```powershell
+# Terminal 1
 .\.venv\Scripts\python.exe backend\run.py
 ```
 
-Terminal 2, interface:
-
 ```powershell
+# Terminal 2
 cd frontend
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The API listens on [http://127.0.0.1:8000](http://127.0.0.1:8000).
+</details>
 
-On Windows, [`scripts/start.ps1`](scripts/start.ps1) starts both processes.
+<details>
+<summary><strong>Linux or macOS · Bash</strong></summary>
 
-## Docker
+Install the dependencies once.
 
 ```bash
-docker compose up --build
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch
+python -m pip install -r backend/requirements.txt
+python -m pip install -r experiments/requirements.txt
+(cd frontend && npm install)
 ```
 
-## Tests
+Start each service in its own terminal.
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest backend\tests -q
-cd experiments
-..\.venv\Scripts\python.exe -m unittest -v
-cd ..\frontend
-npm test
-npm run build
+```bash
+# Terminal 1
+source .venv/bin/activate
+python backend/run.py
 ```
 
-## Reproduce the tables
+```bash
+# Terminal 2
+cd frontend
+npm run dev
+```
 
-From the repository root:
+</details>
+
+Open the [interactive lab](http://127.0.0.1:5173) in your browser. The local [API](http://127.0.0.1:8000) listens on port 8000.
+
+**Optional NEXA assistant** — Copy [`.env.example`](.env.example) to `.env` to configure Ollama or a cloud API. Keep credentials on the backend and out of version control.
+
+## How the lab works
+
+```mermaid
+flowchart TD
+    UI["React laboratory"] -->|Training and evaluation requests| API["FastAPI backend"]
+    API -->|Step or train| ENV["Original Python environments"]
+    ENV -->|Observations and rewards| API
+    API -->|Live metrics over WebSocket| UI
+    API -->|Save checkpoints| RUN["Local runs"]
+    EXP["Reproduction scripts"] -->|Run experiments| ENV
+```
+
+| Path | Purpose |
+|:---|:---|
+| [`experiments/`](experiments/) | Environments, trainers, tests and versioned reference results |
+| [`backend/`](backend/) | FastAPI services for training, evaluation and live metrics |
+| [`frontend/`](frontend/) | React interface for exploring the experiments |
+| [`scripts/`](scripts/) | Launch and reproduction commands |
+| [`docs/`](docs/) | Architecture, API documentation and research report |
+| `runs/` | Local checkpoints excluded from version control |
+
+[Architecture guide](docs/ARCHITECTURE.md) · [API guide](docs/API.md)
+
+## Reproduce the study
+
+Use the local environment created above. In a fresh terminal, activate it with `.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on Linux and macOS.
+
+**Rebuild the reference tables** from the repository root.
 
 ```bash
 python scripts/reproduce_reference.py
 ```
 
-From `experiments/`:
-
-```bash
-python -m unittest -v
-python reproduce.py
-python summarize.py
-```
-
-The DistilGPT-2 variant downloads weights on the first run:
+<details>
+<summary><strong>Run the experiment pipeline step by step</strong></summary>
 
 ```bash
 cd experiments
-python reasoning/train.py --model distilgpt2 --seed 7
+python -m unittest -v
+python reproduce.py
+python summarize.py
+cd ..
 ```
 
-Repeat with seeds 42 and 91. This variant requires `transformers==4.57.3`.
+</details>
 
-## Documentation
+<details>
+<summary><strong>Run the DistilGPT-2 variant across all three seeds</strong></summary>
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [API](docs/API.md)
-- [Original experiment notes](experiments/README.md)
-- [Reference tables](experiments/results/README.md)
-- [Report](docs/reinforcement-learning-research-report.pdf)
+The first run needs internet access to download the model weights. This variant requires Transformers 4.57.3.
 
-## Scientific scope
+```bash
+python -m pip install transformers==4.57.3
+cd experiments
+python reasoning/train.py --model distilgpt2 --seed 7
+python reasoning/train.py --model distilgpt2 --seed 42
+python reasoning/train.py --model distilgpt2 --seed 91
+cd ..
+```
 
-These experiments are educational prototypes on generated examples and simulated environments.
+</details>
 
-- No patient data, network capture, or hardware measurement enters the results.
-- NeuroGlove signals are synthetic and are not EMG.
-- Energy units are abstract totals in \(p^2\), with no physical calibration.
-- The IoMT simulator immediately provides the label used by the reward. CICIoMT2024 was not used for the versioned tables.
-- Three seeds remain exploratory. A return gain is not evidence of clinical or operational deployment.
-- The DistilGPT-2 accuracy drop after GRPO and PPO is a measured result of this protocol. It is kept as recorded.
+Compare your results with the [reference tables](experiments/results/README.md). Match the model, training protocol, seeds and metric before interpreting a difference. For NeuroGlove, check both sample count and error.
+
+### Tests and production build
+
+With the virtual environment active, run the backend tests, experiment tests, frontend tests and frontend build.
+
+```bash
+python -m pytest backend/tests -q
+cd experiments
+python -m unittest -v
+cd ../frontend
+npm test
+npm run build
+cd ..
+```
+
+## Scope and limitations
+
+These educational prototypes use generated examples and simulated environments. The study includes no patient records, captured network traffic or hardware measurements.
+
+- **IoMT** — The simulator provides the correct label immediately for reward calculation. The reference tables do not use CICIoMT2024.
+- **NeuroGlove** — The input is a synthetic scalar signal. The experiment does not measure electromyographic (EMG) activity.
+- **Radio power** — Energy is the sum of squared power values, $\sum_t p_t^2$, in abstract units without physical calibration.
+- **Evaluation** — Three seeds support exploratory comparisons. Clinical or operational use would require independent validation.
 
 ## Citation
+
+The [full report](docs/reinforcement-learning-research-report.pdf) is written in French. To cite the accompanying study, use the following BibTeX entry.
 
 ```bibtex
 @mastersthesis{benaboud2026rlnexus,
