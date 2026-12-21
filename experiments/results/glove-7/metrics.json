@@ -1,0 +1,27 @@
+{
+  "config": {
+    "task": "glove",
+    "steps": 8192,
+    "seed": 7
+  },
+  "scores": {
+    "fixed": {
+      "return": -5.30185,
+      "error": 3.06185,
+      "cost": 2.24,
+      "samples": 64.0
+    },
+    "DQN": {
+      "return": -5.21139,
+      "error": 3.10482,
+      "cost": 2.10656,
+      "samples": 60.1875
+    },
+    "DoubleDQN": {
+      "return": -5.30185,
+      "error": 3.06185,
+      "cost": 2.24,
+      "samples": 64.0
+    }
+  }
+}

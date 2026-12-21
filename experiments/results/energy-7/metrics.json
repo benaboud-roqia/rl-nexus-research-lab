@@ -1,0 +1,27 @@
+{
+  "config": {
+    "task": "energy",
+    "steps": 8192,
+    "seed": 7
+  },
+  "scores": {
+    "fixed": {
+      "return": 20.01613,
+      "energy": 16.0,
+      "dropped": 0.0,
+      "sent": 31.74353
+    },
+    "SAC": {
+      "return": 21.20818,
+      "energy": 13.72479,
+      "dropped": 0.0,
+      "sent": 31.78303
+    },
+    "PPO": {
+      "return": 19.90261,
+      "energy": 13.29051,
+      "dropped": 0.0,
+      "sent": 31.5369
+    }
+  }
+}

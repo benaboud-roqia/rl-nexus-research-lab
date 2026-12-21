@@ -1,0 +1,18 @@
+{
+  "config": {
+    "episodes": 1500,
+    "seed": 91
+  },
+  "scores": {
+    "fixed": {
+      "return": 58.563,
+      "lost": 6.74,
+      "served": 94.1
+    },
+    "IQL": {
+      "return": 82.621,
+      "lost": 0.45,
+      "served": 101.28
+    }
+  }
+}

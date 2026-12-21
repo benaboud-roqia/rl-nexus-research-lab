@@ -1,0 +1,25 @@
+{
+  "config": {
+    "seed": 42,
+    "steps": 200,
+    "model": "tiny"
+  },
+  "scores": {
+    "warmup": {
+      "train_accuracy": 0.65278,
+      "test_accuracy": 0.55556
+    },
+    "continued_SFT": {
+      "train_accuracy": 1.0,
+      "test_accuracy": 0.88889
+    },
+    "GRPO": {
+      "train_accuracy": 1.0,
+      "test_accuracy": 0.77778
+    },
+    "PPO": {
+      "train_accuracy": 1.0,
+      "test_accuracy": 0.77778
+    }
+  }
+}

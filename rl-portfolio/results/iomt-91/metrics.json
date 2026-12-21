@@ -1,0 +1,27 @@
+{
+  "config": {
+    "task": "iomt",
+    "steps": 8192,
+    "seed": 91
+  },
+  "scores": {
+    "fixed": {
+      "return": -13.5,
+      "misses": 1.9375,
+      "false_alarms": 5.75,
+      "events": 10.125
+    },
+    "DQN": {
+      "return": -6.13469,
+      "misses": 1.125,
+      "false_alarms": 0.8125,
+      "events": 10.125
+    },
+    "PPO": {
+      "return": -7.80344,
+      "misses": 0.3125,
+      "false_alarms": 6.3125,
+      "events": 10.125
+    }
+  }
+}
